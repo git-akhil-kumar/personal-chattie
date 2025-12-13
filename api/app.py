@@ -9,6 +9,8 @@ from dotenv import load_dotenv
 
 try:
   load_dotenv()
+  LLM_MODEL = os.getenv('LLM_MODEL')
+  print(f"Loaded llm model: {LLM_MODEL}")
 except:
   raise Exception()
 
@@ -18,8 +20,8 @@ app = FastAPI(
   description="a simple learning activity"
 )
 
-prompt = ChatPromptTemplate.from_template("Answer the following question: {question}")
-model = Ollama(model="gemma3:1b")
+prompt = ChatPromptTemplate.from_template("Create a joke and roast the prompt: {question}")
+model = Ollama(model=LLM_MODEL)
 chain = prompt | model
 
 add_routes(
@@ -28,7 +30,7 @@ add_routes(
   path="/ollama"
 )
 
-@app.get("/ollama/query")
+@app.get("/ollama/mannual_query")
 async def ollama_with_query(
   question: str = Query(..., description="The question to ask"),
   model_name: str = Query(None, description="Optional model name override")
@@ -42,5 +44,5 @@ async def ollama_with_query(
   return {"response": result}
 
 if __name__ == "__main__":
-  uvicorn.run(app, host="0.0.0.0", port=8000)
+  uvicorn.run(app, host="localhost", port=8000)
  
